@@ -77,6 +77,28 @@ int main()
     cout << "Original heap size: " << minHeap.size() << endl;
     cout << "Temporary heap size: " << tempHeap.size() << endl;
 
+    while (minHeap.size() > 1)
+    {
+        Node *left = minHeap.top();
+        minHeap.pop();
+        Node *right = minHeap.top();
+        minHeap.pop();
+        long long combined_frequency = left->frequency + right->frequency;
+        nodes.push_back(make_unique<Node>('\0', combined_frequency));
+        Node *parent = nodes.back().get();
+        parent->left = left;
+        parent->right = right;
+        minHeap.push(parent);
+    }
+
+    Node *root = nullptr;
+
+    if (!minHeap.empty())
+    {
+        root = minHeap.top();
+        cout << "Root Frequency: " << root->frequency << endl;
+    }
+
     file.close();
 
     return 0;
