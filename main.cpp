@@ -1,6 +1,23 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+struct Node
+{
+    unsigned char ch;
+    long long frequency;
+
+    Node *left;
+    Node *right;
+
+    Node(unsigned char character, long long freq)
+    {
+        ch = character;
+        frequency = freq;
+        left = nullptr;
+        right = nullptr;
+    }
+};
+
 int main()
 {
     char ch;
@@ -39,6 +56,7 @@ int main()
             cout << (char)i << " : " << freq[i] << endl;
         }
     }
+
     file.close();
 
     return 0;
