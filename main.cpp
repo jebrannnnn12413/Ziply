@@ -18,12 +18,21 @@ struct Node
     }
 };
 
+struct Compare
+{
+    bool operator()(Node *a, Node *b)
+    {
+        return a->frequency > b->frequency;
+    }
+};
+
 int main()
 {
     char ch;
     long long count = 0;
 
     long long freq[256] = {0};
+    priority_queue<Node *, vector<Node *>, Compare> minHeap;
 
     cout << "========Ziply========" << endl;
     cout << endl;
@@ -55,6 +64,20 @@ int main()
         {
             cout << (char)i << " : " << freq[i] << endl;
         }
+    }
+
+    Node n1('A', 5);
+    Node n2('B', 2);
+    Node n3('C', 8);
+
+    minHeap.push(&n1);
+    minHeap.push(&n2);
+    minHeap.push(&n3);
+
+    while (!minHeap.empty())
+    {
+        cout << minHeap.top()->ch << " : " << minHeap.top()->frequency << endl;
+        minHeap.pop();
     }
 
     file.close();
