@@ -33,6 +33,7 @@ int main()
 
     long long freq[256] = {0};
     priority_queue<Node *, vector<Node *>, Compare> minHeap;
+    vector<unique_ptr<Node>> nodes;
 
     cout << "========Ziply========" << endl;
     cout << endl;
@@ -62,23 +63,19 @@ int main()
     {
         if (freq[i] > 0)
         {
-            cout << (char)i << " : " << freq[i] << endl;
+            cout << static_cast<unsigned char>(i) << " : " << freq[i] << endl;
+            nodes.push_back(make_unique<Node>(static_cast<unsigned char>(i), freq[i]));
+            minHeap.push(nodes.back().get());
         }
     }
-
-    Node n1('A', 5);
-    Node n2('B', 2);
-    Node n3('C', 8);
-
-    minHeap.push(&n1);
-    minHeap.push(&n2);
-    minHeap.push(&n3);
-
-    while (!minHeap.empty())
+    auto tempHeap = minHeap;
+    while (!tempHeap.empty())
     {
-        cout << minHeap.top()->ch << " : " << minHeap.top()->frequency << endl;
-        minHeap.pop();
+        cout << tempHeap.top()->ch << " : " << tempHeap.top()->frequency << endl;
+        tempHeap.pop();
     }
+    cout << "Original heap size: " << minHeap.size() << endl;
+    cout << "Temporary heap size: " << tempHeap.size() << endl;
 
     file.close();
 
