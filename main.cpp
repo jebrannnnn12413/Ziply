@@ -26,6 +26,25 @@ struct Compare
     }
 };
 
+void generateCodes(Node *root, string code, string codes[])
+{
+    if (root == nullptr)
+    {
+        return;
+    }
+    if (root->left == nullptr && root->right == nullptr)
+    {
+        if (code.empty())
+        {
+            code = "0";
+        }
+        codes[root->ch] = code;
+        return;
+    }
+    generateCodes(root->left, code + '0', codes);
+    generateCodes(root->right, code + '1', codes);
+}
+
 int main()
 {
     char ch;
@@ -34,6 +53,8 @@ int main()
     long long freq[256] = {0};
     priority_queue<Node *, vector<Node *>, Compare> minHeap;
     vector<unique_ptr<Node>> nodes;
+    string codes[256];
+    string encodedData = "";
 
     cout << "========Ziply========" << endl;
     cout << endl;
@@ -98,6 +119,29 @@ int main()
         root = minHeap.top();
         cout << "Root Frequency: " << root->frequency << endl;
     }
+
+    generateCodes(root, "", codes);
+
+    cout << "Huffman codes: " << endl;
+
+    for (int i = 0; i < 256; i++)
+    {
+        if (!codes[i].empty())
+        {
+            cout << static_cast<unsigned char>(i) << " : " << codes[i] << endl;
+        }
+    }
+    file.clear();
+    file.seekg(0, ios::beg);
+
+    while (file.get(ch))
+    {
+        unsigned char index = static_cast<unsigned char>(ch);
+        encodedData += codes[index];
+    }
+
+    cout << "Encoded data: " << encodedData << endl;
+    cout << "Encoded bits: " << encodedData.size() << endl;
 
     file.close();
 
