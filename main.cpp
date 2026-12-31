@@ -61,7 +61,7 @@ void serializeTree(Node *root, ofstream &out)
     serializeTree(root->left, out);
     serializeTree(root->right, out);
 }
-int main()
+int compressFile()
 {
     char ch;
     long long count = 0;
@@ -223,5 +223,51 @@ int main()
 
     file.close();
 
+    return 0;
+}
+
+int decompressFile()
+{
+    cout << "Decompression Selected" << endl;
+    return 0;
+}
+
+int main()
+{
+    int choice;
+
+    cout << "================================" << endl;
+    cout << "             ZIPLY              " << endl;
+    cout << "     File compression tool      " << endl;
+    cout << "================================" << endl;
+    cout << endl;
+
+    cout << "1. Compress File" << endl;
+    cout << "2. Decompress File" << endl;
+    cout << "3.Exit" << endl;
+    cout << endl;
+
+    cout << "Enter your choice: " << endl;
+    cin >> choice;
+
+    if (!(cin >> choice))
+    {
+        cout << "Please enter a valid number" << endl;
+        return 1;
+    }
+
+    switch (choice)
+    {
+    case 1:
+        return compressFile();
+    case 2:
+        return decompressFile();
+    case 3:
+        cout << "Exited successfully" << endl;
+        break;
+    default:
+        cout << "Invalid choice. Select 1, 2 or 3" << endl;
+        return 1;
+    }
     return 0;
 }
