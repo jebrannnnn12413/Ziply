@@ -56,6 +56,10 @@ int main()
     string codes[256];
     string encodedData = "";
 
+    unsigned char buffer = 0;
+    int bitCount = 0;
+    vector<unsigned char> compressData;
+
     cout << "========Ziply========" << endl;
     cout << endl;
     ifstream file("sample.txt", ios::binary);
@@ -142,6 +146,29 @@ int main()
 
     cout << "Encoded data: " << encodedData << endl;
     cout << "Encoded bits: " << encodedData.size() << endl;
+
+    for (char bit : encodedData)
+    {
+        buffer = (buffer << 1) | (bit - '0');
+        bitCount++;
+
+        if (bitCount == 8)
+        {
+            compressData.push_back(buffer);
+            buffer = 0;
+            bitCount = 0;
+        }
+    }
+    if (bitCount > 0)
+    {
+        buffer = buffer << (8 - bitCount);
+        compressData.push_back(buffer);
+    }
+    cout << "Packed data size: " << compressData.size() << endl;
+    for (unsigned char byteValue : compressData)
+    {
+        cout << bitset<8>(byteValue) << endl;
+    }
 
     file.close();
 
