@@ -170,6 +170,24 @@ int main()
         cout << bitset<8>(byteValue) << endl;
     }
 
+    ofstream out("sample.ziply", ios::binary);
+
+    if (!out.is_open())
+    {
+        cout << "Error creating compressed file" << endl;
+        return 1;
+    }
+    out.write("ZPL1", 4);
+
+    uint64_t originalSize = count;
+
+    for (int i = 0; i < 8; i++)
+    {
+        unsigned char value = originalSize & 0xFF;
+        out.put(static_cast<char>(value));
+        originalSize >>= 8;
+    }
+    out.close();
     file.close();
 
     return 0;
