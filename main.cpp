@@ -248,7 +248,6 @@ int main()
     cout << endl;
 
     cout << "Enter your choice: " << endl;
-    cin >> choice;
 
     if (!(cin >> choice))
     {
