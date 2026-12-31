@@ -115,7 +115,7 @@ Node *deserializeTree(ifstream &in, vector<unique_ptr<Node>> &nodes)
     return parent;
 }
 
-int compressFile()
+int compressFile(const string &inputPath)
 {
     char ch;
     long long count = 0;
@@ -132,7 +132,7 @@ int compressFile()
 
     cout << "========Ziply========" << endl;
     cout << endl;
-    ifstream file("sample.txt", ios::binary);
+    ifstream file(inputPath, ios::binary);
 
     if (!file.is_open())
     {
@@ -280,14 +280,14 @@ int compressFile()
     return 0;
 }
 
-int decompressFile()
+int decompressFile(const string &inputPath)
 {
     char signature[4];
     uint64_t originalSize = 0;
 
     vector<unique_ptr<Node>> nodes;
 
-    ifstream in("sample.ziply", ios::binary);
+    ifstream in(inputPath, ios::binary);
 
     if (!in.is_open())
     {
@@ -342,11 +342,17 @@ int decompressFile()
 
     cout << "Total nodes: " << nodes.size() << endl;
 
+    ofstream restored("restored.part", ios::binary);
+
+    if (!restored.is_open())
+    {
+        cout << "Error opening file" << endl;
+        return 1;
+    }
+
     Node *current = root;
     uint64_t decodedCount = 0;
     char byteValue;
-
-    cout << "Decoded data: " << endl;
 
     while (decodedCount < originalSize && in.get(byteValue))
     {
@@ -375,7 +381,7 @@ int decompressFile()
 
             if (current->left == nullptr && current->right == nullptr)
             {
-                cout << current->ch;
+                restored.put(static_cast<char>(current->ch));
                 decodedCount++;
 
                 current = root;
@@ -390,12 +396,32 @@ int decompressFile()
         return 1;
     }
 
+    restored.close();
+
+    if (!restored)
+    {
+        cout << "Error writing restored file" << endl;
+        return 1;
+    }
+    error_code ec;
+
+    filesystem::rename("restored.part", "restored.bin", ec);
+
+    if (ec)
+    {
+        cout << "Error renaming file: " << ec.message() << endl;
+        return 1;
+    }
+
+    cout << "File decompressed successfully!" << endl;
+    cout << "Output file: restored.bin" << endl;
     return 0;
 }
 
 int main()
 {
     int choice;
+    string inputPath;
 
     cout << "================================" << endl;
     cout << "             ZIPLY              " << endl;
@@ -419,9 +445,14 @@ int main()
     switch (choice)
     {
     case 1:
-        return compressFile();
+        cout << "Enter file path: ";
+        getline(cin >> ws, inputPath);
+
+        return compressFile(inputPath);
     case 2:
-        return decompressFile();
+        cout << "Enter file path: ";
+        getline(cin >> ws, inputPath);
+        return decompressFile(inputPath);
     case 3:
         cout << "Exited successfully" << endl;
         break;
