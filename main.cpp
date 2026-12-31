@@ -61,6 +61,60 @@ void serializeTree(Node *root, ofstream &out)
     serializeTree(root->left, out);
     serializeTree(root->right, out);
 }
+
+Node *deserializeTree(ifstream &in, vector<unique_ptr<Node>> &nodes)
+{
+    if (nodes.size() >= 511)
+    {
+        return nullptr;
+    }
+
+    char marker;
+
+    if (!in.get(marker))
+    {
+        return nullptr;
+    }
+
+    if (marker == 1)
+    {
+        char ch;
+
+        if (!in.get(ch))
+        {
+            return nullptr;
+        }
+
+        nodes.push_back(make_unique<Node>(static_cast<unsigned char>(ch), 0));
+
+        return nodes.back().get();
+    }
+
+    if (marker != 0)
+    {
+        return nullptr;
+    }
+    nodes.push_back(make_unique<Node>('\0', 0));
+
+    Node *parent = nodes.back().get();
+
+    parent->left = deserializeTree(in, nodes);
+
+    if (!parent->left)
+    {
+        return nullptr;
+    }
+
+    parent->right = deserializeTree(in, nodes);
+
+    if (!parent->right)
+    {
+        return nullptr;
+    }
+
+    return parent;
+}
+
 int compressFile()
 {
     char ch;
@@ -229,6 +283,9 @@ int compressFile()
 int decompressFile()
 {
     char signature[4];
+    uint64_t originalSize = 0;
+
+    vector<unique_ptr<Node>> nodes;
 
     ifstream in("sample.ziply", ios::binary);
 
@@ -251,6 +308,40 @@ int decompressFile()
     }
 
     cout << "Ziply signature verified successfully" << endl;
+
+    for (int i = 0; i < 8; i++)
+    {
+        char byteValue;
+
+        if (!in.get(byteValue))
+        {
+            cout << "Error reading original file size" << endl;
+            return 1;
+        }
+        uint64_t value = static_cast<unsigned char>(byteValue);
+
+        originalSize |= value << (8 * i);
+    }
+
+    cout << "Original file size:" << originalSize << " bytes " << endl;
+
+    Node *root = nullptr;
+
+    if (originalSize > 0)
+    {
+        root = deserializeTree(in, nodes);
+
+        if (root == nullptr)
+        {
+            cout << "invalid Huffman tree" << endl;
+            return 1;
+        }
+
+        cout << "Huffman tree reconstructed successfully" << endl;
+    }
+
+    cout << "Total nodes: " << nodes.size() << endl;
+
     return 0;
 }
 
