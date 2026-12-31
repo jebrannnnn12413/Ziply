@@ -342,6 +342,54 @@ int decompressFile()
 
     cout << "Total nodes: " << nodes.size() << endl;
 
+    Node *current = root;
+    uint64_t decodedCount = 0;
+    char byteValue;
+
+    cout << "Decoded data: " << endl;
+
+    while (decodedCount < originalSize && in.get(byteValue))
+    {
+        unsigned char value(byteValue);
+
+        for (int i = 7; i >= 0 && decodedCount < originalSize; i--)
+        {
+            int bit = (value >> i) & 1;
+
+            if (current->left == nullptr && current->right == nullptr)
+            {
+                if (bit != 0)
+                {
+                    cout << "Invalid single character code" << endl;
+                    return 1;
+                }
+            }
+            else if (bit == 0)
+            {
+                current = current->left;
+            }
+            else
+            {
+                current = current->right;
+            }
+
+            if (current->left == nullptr && current->right == nullptr)
+            {
+                cout << current->ch;
+                decodedCount++;
+
+                current = root;
+            }
+        }
+    }
+    cout << endl;
+
+    if (decodedCount != originalSize)
+    {
+        cout << "Incomplete compressed data" << endl;
+        return 1;
+    }
+
     return 0;
 }
 
