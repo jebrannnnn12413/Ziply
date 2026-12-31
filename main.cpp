@@ -228,7 +228,29 @@ int compressFile()
 
 int decompressFile()
 {
-    cout << "Decompression Selected" << endl;
+    char signature[4];
+
+    ifstream in("sample.ziply", ios::binary);
+
+    if (!in.is_open())
+    {
+        cout << "Error opening file" << endl;
+        return 1;
+    }
+
+    if (!in.read(signature, 4))
+    {
+        cout << "Error reading Ziply signature" << endl;
+        return 1;
+    }
+
+    if (string(signature, 4) != "ZPL1")
+    {
+        cout << "Invalid Ziply file" << endl;
+        return 1;
+    }
+
+    cout << "Ziply signature verified successfully" << endl;
     return 0;
 }
 
