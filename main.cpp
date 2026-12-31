@@ -45,6 +45,22 @@ void generateCodes(Node *root, string code, string codes[])
     generateCodes(root->right, code + '1', codes);
 }
 
+void serializeTree(Node *root, ofstream &out)
+{
+    if (root == nullptr)
+    {
+        return;
+    }
+    if (root->left == nullptr && root->right == nullptr)
+    {
+        out.put(1);
+        out.put(static_cast<char>(root->ch));
+        return;
+    }
+    out.put(0);
+    serializeTree(root->left, out);
+    serializeTree(root->right, out);
+}
 int main()
 {
     char ch;
@@ -187,7 +203,24 @@ int main()
         out.put(static_cast<char>(value));
         originalSize >>= 8;
     }
+    serializeTree(root, out);
+
+    for (unsigned char byteValue : compressData)
+    {
+        out.put(static_cast<char>(byteValue));
+    }
+
     out.close();
+
+    if (!out)
+    {
+        cout << "Error writing compressed file" << endl;
+        return 1;
+    }
+
+    cout << "\nFile compressed successfully" << endl;
+    cout << "Output file: sample.ziply" << endl;
+
     file.close();
 
     return 0;
