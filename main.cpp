@@ -1,5 +1,7 @@
 #include <bits/stdc++.h>
+#include <filesystem>
 using namespace std;
+namespace fs = std::filesystem;
 
 struct Node
 {
@@ -240,13 +242,22 @@ int compressFile(const string &inputPath)
         cout << bitset<8>(byteValue) << endl;
     }
 
-    ofstream out("sample.ziply", ios::binary);
+    fs::path outputPath = inputPath;
+    outputPath += ".ziply";
+
+    if (fs::exists(outputPath))
+    {
+        cout << "Output file already exists" << endl;
+        return 1;
+    }
+    ofstream out(outputPath, ios::binary);
 
     if (!out.is_open())
     {
         cout << "Error creating compressed file" << endl;
         return 1;
     }
+
     out.write("ZPL1", 4);
 
     uint64_t originalSize = count;
@@ -273,7 +284,7 @@ int compressFile(const string &inputPath)
     }
 
     cout << "\nFile compressed successfully" << endl;
-    cout << "Output file: sample.ziply" << endl;
+    cout << "Output file :" << outputPath << endl;
 
     file.close();
 
@@ -342,11 +353,26 @@ int decompressFile(const string &inputPath)
 
     cout << "Total nodes: " << nodes.size() << endl;
 
-    ofstream restored("restored.part", ios::binary);
+    fs::path archive(inputPath);
+    fs::path folder = archive.parent_path();
+    fs::path filename = "restored_" + archive.stem().string();
+
+    fs::path outputPath = folder / filename;
+
+    fs::path tempPath = outputPath;
+    tempPath += ".part";
+
+    if (fs::exists(outputPath) || fs::exists(tempPath))
+    {
+        cout << "Output file already exists" << endl;
+        return 1;
+    }
+
+    ofstream restored(tempPath, ios::binary);
 
     if (!restored.is_open())
     {
-        cout << "Error opening file" << endl;
+        cout << "Error creating temporary file" << endl;
         return 1;
     }
 
@@ -405,7 +431,7 @@ int decompressFile(const string &inputPath)
     }
     error_code ec;
 
-    filesystem::rename("restored.part", "restored.bin", ec);
+    filesystem::rename(tempPath, outputPath, ec);
 
     if (ec)
     {
@@ -414,7 +440,7 @@ int decompressFile(const string &inputPath)
     }
 
     cout << "File decompressed successfully!" << endl;
-    cout << "Output file: restored.bin" << endl;
+    cout << "Output file: " << outputPath << endl;
     return 0;
 }
 
