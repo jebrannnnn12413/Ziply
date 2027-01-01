@@ -128,11 +128,9 @@ int compressFile(const string &inputPath)
     priority_queue<Node *, vector<Node *>, Compare> minHeap;
     vector<unique_ptr<Node>> nodes;
     string codes[256];
-    string encodedData = "";
 
     unsigned char buffer = 0;
     int bitCount = 0;
-    vector<unsigned char> compressData;
 
     auto start = chrono::steady_clock::now();
 
@@ -188,30 +186,6 @@ int compressFile(const string &inputPath)
     file.clear();
     file.seekg(0, ios::beg);
 
-    while (file.get(ch))
-    {
-        unsigned char index = static_cast<unsigned char>(ch);
-        encodedData += codes[index];
-    }
-
-    for (char bit : encodedData)
-    {
-        buffer = (buffer << 1) | (bit - '0');
-        bitCount++;
-
-        if (bitCount == 8)
-        {
-            compressData.push_back(buffer);
-            buffer = 0;
-            bitCount = 0;
-        }
-    }
-    if (bitCount > 0)
-    {
-        buffer = buffer << (8 - bitCount);
-        compressData.push_back(buffer);
-    }
-
     fs::path outputPath = inputPath;
     outputPath += ".ziply";
 
@@ -240,9 +214,27 @@ int compressFile(const string &inputPath)
     }
     serializeTree(root, out);
 
-    for (unsigned char byteValue : compressData)
+    while (file.get(ch))
     {
-        out.put(static_cast<char>(byteValue));
+        unsigned char index = static_cast<unsigned char>(ch);
+
+        for (char bit : codes[index])
+        {
+            buffer = (buffer << 1) | (bit - '0');
+            bitCount++;
+
+            if (bitCount == 8)
+            {
+                out.put(static_cast<char>(buffer));
+                buffer = 0;
+                bitCount = 0;
+            }
+        }
+    }
+    if (bitCount > 0)
+    {
+        buffer = buffer << (8 - bitCount);
+        out.put(static_cast<char>(buffer));
     }
 
     out.close();
