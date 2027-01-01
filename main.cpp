@@ -1,5 +1,7 @@
 #include <bits/stdc++.h>
 #include <filesystem>
+#include <chrono>
+
 using namespace std;
 namespace fs = std::filesystem;
 
@@ -132,8 +134,8 @@ int compressFile(const string &inputPath)
     int bitCount = 0;
     vector<unsigned char> compressData;
 
-    cout << "========Ziply========" << endl;
-    cout << endl;
+    auto start = chrono::steady_clock::now();
+
     ifstream file(inputPath, ios::binary);
 
     if (!file.is_open())
@@ -149,30 +151,16 @@ int compressFile(const string &inputPath)
     {
         count++;
         freq[static_cast<unsigned char>(ch)]++;
-        cout << ch;
     }
     cout << endl;
-
-    cout << "Original file size: " << count << " bytes" << endl;
-    cout << "Original file size: " << count * 8 << " bits" << endl;
-    cout << "Character frequencies: " << endl;
     for (int i = 0; i < 256; i++)
     {
         if (freq[i] > 0)
         {
-            cout << static_cast<unsigned char>(i) << " : " << freq[i] << endl;
             nodes.push_back(make_unique<Node>(static_cast<unsigned char>(i), freq[i]));
             minHeap.push(nodes.back().get());
         }
     }
-    auto tempHeap = minHeap;
-    while (!tempHeap.empty())
-    {
-        cout << tempHeap.top()->ch << " : " << tempHeap.top()->frequency << endl;
-        tempHeap.pop();
-    }
-    cout << "Original heap size: " << minHeap.size() << endl;
-    cout << "Temporary heap size: " << tempHeap.size() << endl;
 
     while (minHeap.size() > 1)
     {
@@ -193,20 +181,10 @@ int compressFile(const string &inputPath)
     if (!minHeap.empty())
     {
         root = minHeap.top();
-        cout << "Root Frequency: " << root->frequency << endl;
     }
 
     generateCodes(root, "", codes);
 
-    cout << "Huffman codes: " << endl;
-
-    for (int i = 0; i < 256; i++)
-    {
-        if (!codes[i].empty())
-        {
-            cout << static_cast<unsigned char>(i) << " : " << codes[i] << endl;
-        }
-    }
     file.clear();
     file.seekg(0, ios::beg);
 
@@ -215,9 +193,6 @@ int compressFile(const string &inputPath)
         unsigned char index = static_cast<unsigned char>(ch);
         encodedData += codes[index];
     }
-
-    cout << "Encoded data: " << encodedData << endl;
-    cout << "Encoded bits: " << encodedData.size() << endl;
 
     for (char bit : encodedData)
     {
@@ -235,11 +210,6 @@ int compressFile(const string &inputPath)
     {
         buffer = buffer << (8 - bitCount);
         compressData.push_back(buffer);
-    }
-    cout << "Packed data size: " << compressData.size() << endl;
-    for (unsigned char byteValue : compressData)
-    {
-        cout << bitset<8>(byteValue) << endl;
     }
 
     fs::path outputPath = inputPath;
@@ -283,6 +253,42 @@ int compressFile(const string &inputPath)
         return 1;
     }
 
+    auto finish = chrono::steady_clock::now();
+
+    chrono::duration<double, milli> elapsed = finish - start;
+
+    error_code ec;
+
+    uint64_t fSize = fs::file_size(outputPath, ec);
+
+    if (ec)
+    {
+        cout << "Error calculating file size: " << ec.message() << endl;
+        return 1;
+    }
+
+    if (count > 0 && fSize > 0)
+    {
+        double compressionRatio = static_cast<double>(count) / fSize;
+        double spaceSaved = (1.0 - static_cast<double>(fSize) / count) * 100;
+        cout << fixed << setprecision(2);
+
+        cout << "======== Compression Summary ========" << endl;
+        cout << endl;
+        cout << "Original size: " << count << " bytes" << endl;
+        cout << "Compressed size: " << fSize << " bytes" << endl;
+        cout << "Compression ratio: " << compressionRatio << ":1" << endl;
+        cout << "Space saved: " << spaceSaved << '%' << endl;
+        cout << endl;
+        cout << "=====================================" << endl;
+    }
+    else
+    {
+        cout << "Compression ratio: N/A" << endl;
+        cout << "Space saved: N/A" << endl;
+    }
+    cout << fixed << setprecision(3);
+    cout << "Compression time: " << elapsed.count() << " ms" << endl;
     cout << "\nFile compressed successfully" << endl;
     cout << "Output file :" << outputPath << endl;
 
@@ -297,6 +303,8 @@ int decompressFile(const string &inputPath)
     uint64_t originalSize = 0;
 
     vector<unique_ptr<Node>> nodes;
+
+    auto start = chrono::steady_clock::now();
 
     ifstream in(inputPath, ios::binary);
 
@@ -347,11 +355,7 @@ int decompressFile(const string &inputPath)
             cout << "invalid Huffman tree" << endl;
             return 1;
         }
-
-        cout << "Huffman tree reconstructed successfully" << endl;
     }
-
-    cout << "Total nodes: " << nodes.size() << endl;
 
     fs::path archive(inputPath);
     fs::path folder = archive.parent_path();
@@ -439,6 +443,11 @@ int decompressFile(const string &inputPath)
         return 1;
     }
 
+    auto finish = chrono::steady_clock::now();
+    chrono::duration<double, milli> elapsed = finish - start;
+
+    cout << fixed << setprecision(3);
+    cout << "Decompression time: " << elapsed.count() << " ms" << endl;
     cout << "File decompressed successfully!" << endl;
     cout << "Output file: " << outputPath << endl;
     return 0;
@@ -457,7 +466,7 @@ int main()
 
     cout << "1. Compress File" << endl;
     cout << "2. Decompress File" << endl;
-    cout << "3.Exit" << endl;
+    cout << "3. Exit" << endl;
     cout << endl;
 
     cout << "Enter your choice: " << endl;
@@ -468,16 +477,35 @@ int main()
         return 1;
     }
 
+    if (choice == 1 || choice == 2)
+    {
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        cout << "Enter file path: ";
+
+        if (!getline(cin, inputPath))
+        {
+            return 1;
+        }
+
+        if (inputPath.size() >= 2 && inputPath.front() == '"' && inputPath.back() == '"')
+        {
+            inputPath = inputPath.substr(1, inputPath.size() - 2);
+        }
+
+        error_code ec;
+
+        if (!fs::is_regular_file(inputPath, ec))
+        {
+            cout << "Please select a valid file." << endl;
+            return 1;
+        }
+    }
     switch (choice)
     {
     case 1:
-        cout << "Enter file path: ";
-        getline(cin >> ws, inputPath);
-
         return compressFile(inputPath);
     case 2:
-        cout << "Enter file path: ";
-        getline(cin >> ws, inputPath);
         return decompressFile(inputPath);
     case 3:
         cout << "Exited successfully" << endl;
